@@ -1,22 +1,32 @@
 package part03;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
+
+import common.Commit;
 
 public class Main {
 
-    public static void main(String[] args) throws IOException {
-        Path logFile = Path.of("pizza-commits.txt");
-        String fileContents = Files.readString(logFile, StandardCharsets.UTF_8);
+    public static void main(String[] args) {
+        try {
+            String log = Files.readString(Path.of("pizza-commits.txt"));
 
-        // TODO: implement the logic described in the readme file
+            Map<String, Commit> byParent = new HashMap<>();
+            for (Commit commit : Commit.parseAll(log)) {
+                byParent.put(commit.parentId(), commit);
+            }
 
-        // `fileContents` variable should contain the contents of the pizza log file
-        // as in the previous parts. You can check the contents by uncommenting the
-        // following line:
-
-        // System.out.println(fileContents);
+            Commit current = byParent.get("None");
+            while (current != null) {
+                System.out.println(current.text());
+                System.out.println();
+                current = byParent.get(current.id());
+            }
+        } catch (IOException e) {
+            System.err.println("Cannot read the file: " + e.getMessage());
+        }
     }
 }
